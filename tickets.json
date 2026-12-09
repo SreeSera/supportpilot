@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "customer": "Anu",
+    "message": "My order #5531 hasn't arrived yet.",
+    "status": "open"
+  },
+  {
+    "id": 2,
+    "customer": "Rahul",
+    "message": "How do I reset my password?",
+    "status": "closed"
+  },
+  {
+    "id": 3,
+    "customer": "Fathima",
+    "message": "I was charged twice for the same order.",
+    "status": "open"
+  }
+]
