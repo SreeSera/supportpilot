@@ -1,6 +1,5 @@
 from fastapi import FastAPI
-
-from app.api.routes import tickets
+from app.api.router import api_router
 from app.core.config import settings
 from app.core.logging import setup_logging
 from app.exceptions.handlers import register_exception_handlers
@@ -11,7 +10,7 @@ setup_logging()
 app = FastAPI(title=settings.app_name)
 register_exception_handlers(app)
 app.middleware("http")(request_logging_middleware)
-app.include_router(tickets.router)
+app.include_router(api_router)
 
 
 @app.get("/health")
