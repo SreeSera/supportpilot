@@ -1,24 +1,23 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from app.crud import ticket as crud
 from app.schemas.ticket import Ticket, TicketCreate
+from app.schemas.error import ErrorResponse
 
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 
 
+print('>>> tickets routes loaded')
 @router.get("", response_model=list[Ticket])
 def list_tickets():
     return crud.list_tickets()
 
 
-@router.get("/{ticket_id}", response_model=Ticket)
+@router.get("/{ticket_id}", response_model=Ticket, responses={404: {"model": ErrorResponse}})
 def get_ticket(ticket_id: int):
-    ticket = crud.get_ticket(ticket_id)
-    if ticket is None:
-        raise HTTPException(status_code=404, detail="Ticket not found")
-    return ticket
+    return crud.get_ticket(ticket_id)
 
 
-@router.post("", response_model=Ticket, status_code=201)
+@router.post("", response_model=Ticket, status_code=201, responses={422: {"model": ErrorResponse}})
 def create_ticket(data: TicketCreate):
     return crud.create_ticket(data)
