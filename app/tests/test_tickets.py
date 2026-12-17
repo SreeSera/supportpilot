@@ -14,12 +14,17 @@ def test_health():
 def test_get_missing_ticket_returns_404():
     response = client.get("/tickets/99999")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Ticket not found"}
+    data = response.json()
+    assert data["code"] == "TICKET_NOT_FOUND"
+    assert data["message"] == "Ticket 99999 not found"
 
 
 def test_create_ticket_missing_message_returns_422():
     response = client.post("/tickets", json={"customer": "Sree"})
     assert response.status_code == 422
+    data = response.json()
+    assert data["code"] == "VALIDATION_ERROR"
+    assert any(d["field"] == "body.message" for d in data["details"])
 
 
 def test_list_tickets_returns_a_list():
@@ -48,3 +53,16 @@ def test_create_ticket_successfully():
     assert data["message"] == payload["message"]
     assert data["status"] == "open"
     assert isinstance(data["id"], int)
+
+def test_response_has_request_id_header():
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert "x-request-id" in response.headers
+    assert len(response.headers["x-request-id"]) == 12
+
+
+def test_request_id_from_caller_is_kept():
+    response = client.get("/health", headers={"X-Request-ID": "my-test-123"})
+
+    assert response.headers["x-request-id"] == "my-test-123"
