@@ -1,4 +1,9 @@
+import logging
+
+from app.exceptions.errors import TicketNotFoundError
 from app.schemas.ticket import Ticket, TicketCreate
+
+logger = logging.getLogger(__name__)
 
 _tickets: list[Ticket] = [
     Ticket(
@@ -14,8 +19,11 @@ def list_tickets() -> list[Ticket]:
     return _tickets
 
 
-def get_ticket(ticket_id: int) -> Ticket | None:
-    return next((t for t in _tickets if t.id == ticket_id), None)
+def get_ticket(ticket_id: int) -> Ticket:
+    ticket = next((t for t in _tickets if t.id == ticket_id), None)
+    if ticket is None:
+        raise TicketNotFoundError(ticket_id)
+    return ticket
 
 
 def create_ticket(data: TicketCreate) -> Ticket:
@@ -24,4 +32,5 @@ def create_ticket(data: TicketCreate) -> Ticket:
         id=new_id, customer=data.customer, message=data.message, status="open"
     )
     _tickets.append(ticket)
+    logger.info("Created ticket id=%s", ticket.id)
     return ticket
