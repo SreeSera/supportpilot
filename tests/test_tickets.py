@@ -55,6 +55,7 @@ def test_create_ticket_successfully():
     assert data["status"] == "open"
     assert isinstance(data["id"], int)
 
+
 def test_response_has_request_id_header():
     response = client.get("/health")
 
