@@ -3,11 +3,17 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.exceptions.errors import AppError
 from app.schemas.error import ErrorResponse
 
 logger = logging.getLogger(__name__)
+
+HTTP_ERROR_CODES = {
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+}
 
 
 def _error_response(status_code: int, body: ErrorResponse) -> JSONResponse:
@@ -44,7 +50,18 @@ async def unhandled_error_handler(request: Request, exc: Exception) -> JSONRespo
     )
 
 
+async def http_error_handler(request: Request, exc: StarletteHTTPException):
+    code = HTTP_ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
+    body = ErrorResponse(code=code, message=str(exc.detail))
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=body.model_dump(exclude_none=True),
+        headers=getattr(exc, "headers", None),
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(Exception, unhandled_error_handler)
+    app.add_exception_handler(StarletteHTTPException, http_error_handler)
