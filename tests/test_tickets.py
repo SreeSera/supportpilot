@@ -68,3 +68,15 @@ def test_request_id_from_caller_is_kept():
     response = client.get("/health", headers={"X-Request-ID": "my-test-123"})
 
     assert response.headers["x-request-id"] == "my-test-123"
+
+
+def test_unknown_url_uses_error_shape():
+    response = client.get(f"{API}/does-not-exist")
+    assert response.status_code == 404
+    assert response.json()["code"] == "NOT_FOUND"
+
+
+def test_wrong_method_uses_error_shape():
+    response = client.delete(f"{API}/tickets")
+    assert response.status_code == 405
+    assert response.json()["code"] == "METHOD_NOT_ALLOWED"
