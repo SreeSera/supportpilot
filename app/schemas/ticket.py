@@ -1,8 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
-class Ticket(BaseModel):
+class TicketRead(BaseModel):
     """What the API sends back."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
     customer: str
